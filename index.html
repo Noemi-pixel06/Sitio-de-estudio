@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Océano Quiz Ultimate</title>
+<style>
+/* ══════════════════════════════════════════════════
+   VARIABLES DE TEMA
+══════════════════════════════════════════════════ */
+:root {
+  --bg-main: #060e1a;
+  --bg-card: rgba(13,51,84,0.65);
+  --bg-alt: rgba(10,31,53,0.8);
+  --bg-input: rgba(0,0,0,0.3);
+  --accent: #21a5a0;
+  --accent2: #57c5c0;
+  --accent3: #0d3354;
+  --glow: rgba(33,165,160,0.15);
+  --glow2: rgba(87,197,192,0.1);
+  --border: rgba(87,197,192,0.18);
+  --border2: rgba(87,197,192,0.35);
+  --text: #e8f4f8;
+  --text2: #8ec8d8;
+  --text3: #4a7a8a;
+  --wave-color1: rgba(26,122,140,0.3);
+  --wave-color2: rgba(33,165,160,0.2);
+  --bubble-color: rgba(87,197,192,0.5);
+  --bubble-border: rgba(87,197,192,0.3);
+  --progress-grad: linear-gradient(90deg,#1f7a8c,#57c5c0);
+  --btn-grad: linear-gradient(135deg,#21a5a0,#1f7a8c);
+  --font-body: 'DM Sans',sans-serif;
+  --font-head: 'Playfair Display',serif;
+  --ocean-bg: linear-gradient(180deg,#010d1a 0%,#031525 30%,#042030 60%,#031525 100%);
+  --card-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --success: #43d9b2;
+  --danger: #ff6b6b;
+  --warn: #ffb347;
+  --gold: #f0c060;
+}
+body.light-mode {
+  --bg-main: #f0f9fb;
+  --bg-card: rgba(207,242,250,0.7);
+  --bg-alt: rgba(179,229,252,0.5);
+  --bg-input: rgba(255,255,255,0.6);
+  --accent: #00a99d;
+  --accent2: #00d4cc;
+  --accent3: #cff2fa;
+  --glow: rgba(0,212,204,0.12);
+  --glow2: rgba(0,212,204,0.08);
+  --border: rgba(0,180,180,0.25);
+  --border2: rgba(0,180,180,0.4);
+  --text: #0a2f35;
+  --text2: #1a6b7a;
+  --text3: #4a8a9a;
+  --wave-color1: rgba(0,180,180,0.2);
+  --wave-color2: rgba(0,212,204,0.15);
+  --bubble-color: rgba(0,212,204,0.4);
+  --bubble-border: rgba(0,180,180,0.3);
+  --progress-grad: linear-gradient(90deg,#00a99d,#00d4cc);
+  --btn-grad: linear-gradient(135deg,#00a99d,#0088aa);
+  --ocean-bg: linear-gradient(180deg,#b3e5fc 0%,#81d4fa 30%,#4fc3f7 60%,#81d4fa 100%);
+  --card-shadow: 0 4px 16px rgba(0,169,157,0.15);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:var(--bg-main);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .6s,color .6s}
+
+/* ══ FONDO ══ */
+#ocean-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--ocean-bg);transition:background .8s}
+.wave-layer{position:absolute;bottom:0;left:-50%;width:200%;animation:waveDrift linear infinite;border-radius:50% 50% 0 0/20px 20px 0 0;opacity:0}
+.wave-layer:nth-child(1){height:120px;animation-duration:14s;bottom:0;opacity:.35;background:var(--wave-color1)}
+.wave-layer:nth-child(2){height:90px;animation-duration:18s;animation-direction:reverse;bottom:10px;opacity:.2;background:var(--wave-color2)}
+.wave-layer:nth-child(3){height:70px;animation-duration:22s;bottom:20px;opacity:.15;background:var(--glow2)}
+.bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--bubble-color),transparent);border:1px solid var(--bubble-border);animation:bubbleRise linear infinite;pointer-events:none}
+
+/* ══ KEYFRAMES ══ */
+@keyframes waveDrift{0%{transform:translateX(0)}100%{transform:translateX(50%)}}
+@keyframes bubbleRise{0%{transform:translateY(0) scale(1);opacity:.6}100%{transform:translateY(-100vh) scale(.3);opacity:0}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes floatIn{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes jellybob{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-8px) scale(.96,1.04)}70%{transform:translateY(-3px) scale(1.02,.98)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes creatureSwim{0%{transform:translateX(0) scaleX(1)}50%{transform:translateX(8px) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* ══ AUTH WALL ══ */
+#authWall{position:fixed;inset:0;z-index:1000;background:var(--ocean-bg);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px;transition:background .8s}
+#authWall.hidden{display:none}
+.auth-container{width:100%;max-width:440px;animation:floatIn .5s ease}
+.auth-hero{text-align:center;margin-bottom:28px}
+.auth-hero-emoji{font-size:64px;animation:jellybob 2s ease-in-out infinite;display:block;margin-bottom:12px}
+.auth-hero h1{font-family:var(--font-head);font-size:clamp(32px,6vw,52px);font-weight:700;color:var(--accent2);line-height:1.1;margin-bottom:8px}
+.auth-hero p{font-size:14px;color:var(--text2);line-height:1.6;max-width:320px;margin:0 auto}
+.auth-box{background:var(--bg-card);border:1px solid var(--border);border-radius:22px;backdrop-filter:blur(20px);padding:28px;box-shadow:var(--card-shadow)}
+.auth-tabs{display:flex;background:rgba(0,0,0,.3);border-radius:12px;padding:4px;margin-bottom:22px}
+.auth-tab{flex:1;padding:9px;text-align:center;border-radius:9px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text2);transition:all .2s;user-select:none}
+.auth-tab.active{background:var(--accent);color:#fff}
+.auth-panel{display:none}.auth-panel.active{display:block}
+
+/* ══ SHELL ══ */
+#app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 16px 60px;min-height:100vh}
+.screen{display:none;animation:fadeIn .35s ease}.screen.active{display:block}
+
+/* ══ TOPBAR ══ */
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 12px;border-bottom:1px solid var(--border);margin-bottom:26px;animation:slideDown .4s ease;flex-wrap:wrap;gap:12px}
+.logo{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--accent2);display:flex;align-items:center;gap:8px;cursor:pointer;animation:pulse 3s ease-in-out infinite}
+.logo svg{width:26px;height:26px}
+.nav-links{display:flex;gap:5px;flex-wrap:wrap}
+.nav-btn{background:transparent;border:1px solid transparent;color:var(--text2);padding:7px 14px;border-radius:20px;cursor:pointer;font-family:var(--font-body);font-size:13px;font-weight:500;transition:all .2s}
+.nav-btn:hover{border-color:var(--border);color:var(--accent2)}
+.nav-btn.active{background:var(--glow);border-color:var(--accent);color:var(--accent2)}
+.nav-btn.admin-btn{border-color:rgba(240,192,96,.3);color:var(--gold)}
+.nav-btn.admin-btn.active{background:rgba(240,192,96,.12);border-color:var(--gold);color:var(--gold)}
+.top-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--bg-card);border:1px solid var(--border);padding:5px 14px 5px 5px;border-radius:24px;cursor:pointer;transition:all .2s}
+.user-chip:hover{border-color:var(--accent)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--btn-grad);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.user-chip-name{font-size:13px;font-weight:500;color:var(--text)}
+.vol-btn,.theme-toggle-btn,.logout-btn{background:var(--bg-alt);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.vol-btn:hover,.theme-toggle-btn:hover,.logout-btn:hover{border-color:var(--accent);color:var(--accent2);transform:scale(1.08)}
+
+/* ══ GLASS CARD ══ */
+.glass-card{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(20px);box-shadow:var(--card-shadow)}
+
+/* ══ FORM HELPERS ══ */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase}
+.form-input{width:100%;padding:11px 15px;background:var(--bg-input);border:1px solid var(--border);border-radius:11px;color:var(--text);font-family:var(--font-body);font-size:14px;transition:all .2s;outline:none}
+.form-input:focus{border-color:var(--accent);background:rgba(0,0,0,.4);box-shadow:0 0 12px rgba(33,165,160,.2)}
+.form-input::placeholder{color:var(--text3)}
+textarea.form-input{resize:vertical;min-height:80px;line-height:1.5}
+.btn-primary{width:100%;padding:13px;background:var(--btn-grad);border:none;border-radius:12px;color:white;font-family:var(--font-body);font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(33,165,160,.3)}
+.btn-primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-secondary{padding:9px 18px;background:var(--glow2);border:1px solid var(--border);border-radius:10px;color:var(--text2);font-family:var(--font-body);font-size:14px;cursor:pointer;transition:all .2s}
+.btn-secondary:hover{border-color:var(--accent2);color:var(--accent2)}
+.btn-danger{padding:9px 18px;background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.3);border-radius:10px;color:var(--danger);font-family:var(--font-body);font-size:14px;cursor:pointer;transition:all .2s}
+.btn-danger:hover{background:rgba(255,107,107,.25)}
+.btn-success{padding:9px 18px;background:rgba(67,217,178,.15);border:1px solid rgba(67,217,178,.3);border-radius:10px;color:var(--success);font-family:var(--font-body);font-size:14px;cursor:pointer;transition:all .2s}
+.btn-success:hover{background:rgba(67,217,178,.25)}
+.err-msg{display:none;padding:9px 13px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:9px;color:var(--danger);font-size:12px;margin-top:8px}
+.err-msg.visible{display:block}
+.ok-msg{display:none;padding:9px 13px;background:rgba(67,217,178,.1);border:1px solid rgba(67,217,178,.3);border-radius:9px;color:var(--success);font-size:12px;margin-top:8px}
+.ok-msg.visible{display:block}
+
+/* ══ HOME ══ */
+.section-title{font-family:var(--font-head);font-size:24px;font-weight:600;color:var(--accent2);margin-bottom:5px}
+.section-sub{font-size:13px;color:var(--text2);margin-bottom:22px}
+.welcome-banner{padding:26px 30px;margin-bottom:28px;background:linear-gradient(135deg,var(--glow),rgba(0,0,0,.2));border:1px solid var(--border);border-radius:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;box-shadow:var(--card-shadow)}
+.welcome-text h2{font-family:var(--font-head);font-size:22px;color:var(--accent2);margin-bottom:3px}
+.welcome-text p{font-size:13px;color:var(--text2)}
+.stats-chips{display:flex;gap:10px;flex-wrap:wrap}
+.stat-chip{background:rgba(0,0,0,.25);border:1px solid var(--border);padding:8px 16px;border-radius:20px;text-align:center;transition:all .3s}
+.stat-chip:hover{border-color:var(--accent);background:var(--glow);transform:translateY(-2px)}
+.stat-chip-val{font-size:20px;font-weight:700;color:var(--accent2);line-height:1}
+.stat-chip-lbl{font-size:10px;color:var(--text3);margin-top:2px}
+.categories-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:28px}
+.category-card{padding:20px;border-radius:16px;background:var(--bg-card);border:1px solid var(--border);cursor:pointer;transition:all .25s;position:relative;overflow:hidden;box-shadow:var(--card-shadow)}
+.category-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--glow),transparent);opacity:0;transition:opacity .25s}
+.category-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 32px rgba(33,165,160,.2)}
+.category-card:hover::before{opacity:1}
+.cat-icon{font-size:26px;margin-bottom:8px}
+.cat-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px}
+.cat-meta{font-size:11px;color:var(--text2)}
+.cat-badge{position:absolute;top:11px;right:11px;font-size:9px;font-weight:600;padding:3px 8px;border-radius:10px;letter-spacing:.4px}
+.cat-badge.official{background:rgba(33,165,160,.2);border:1px solid rgba(33,165,160,.3);color:var(--accent2)}
+.cat-badge.user{background:rgba(240,192,96,.2);border:1px solid rgba(240,192,96,.3);color:var(--gold)}
+
+/* ══ QUIZ ══ */
+#quizScreen{max-width:680px;margin:0 auto}
+.quiz-header{margin-bottom:20px}
+.quiz-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.quiz-cat{font-size:13px;color:var(--text2)}
+.quiz-score-live{font-size:14px;font-weight:600;color:var(--accent2)}
+.progress-bar-wrap{height:5px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:99px;background:var(--progress-grad);transition:width .4s ease;box-shadow:0 0 12px rgba(87,197,192,.4)}
+.question-card{padding:28px;margin-bottom:16px;border-radius:20px;background:var(--bg-card);border:1px solid var(--border);animation:floatIn .3s ease;box-shadow:var(--card-shadow)}
+.question-num{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px}
+.question-text{font-family:var(--font-head);font-size:21px;line-height:1.45;color:#fff;margin-bottom:24px}
+.answers-grid{display:flex;flex-direction:column;gap:9px}
+.answer-btn{padding:14px 18px;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:var(--font-body);font-size:14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:11px}
+.answer-letter{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0;transition:all .2s}
+.answer-btn:hover{border-color:var(--accent);background:var(--glow)}
+.answer-btn:hover .answer-letter{background:var(--accent);border-color:var(--accent);color:#fff}
+.answer-btn.correct{border-color:var(--success);background:rgba(67,217,178,.12)}
+.answer-btn.correct .answer-letter{background:var(--success);border-color:var(--success);color:#000}
+.answer-btn.wrong{border-color:var(--danger);background:rgba(255,107,107,.12)}
+.answer-btn.wrong .answer-letter{background:var(--danger);border-color:var(--danger);color:#fff}
+.answer-btn.revealed{border-color:var(--success);background:rgba(67,217,178,.07)}
+.answer-btn.revealed .answer-letter{background:rgba(67,217,178,.25);border-color:var(--success);color:var(--success)}
+.answer-btn:disabled{cursor:default}
+.quiz-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.btn-next{padding:12px 26px;background:var(--btn-grad);border:none;border-radius:12px;color:#fff;font-family:var(--font-body);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:none;box-shadow:0 4px 12px rgba(33,165,160,.3)}
+.btn-next:hover{filter:brightness(1.12)}
+.btn-skip{padding:12px 18px;background:transparent;border:1px solid var(--border);border-radius:12px;color:var(--text2);font-family:var(--font-body);font-size:14px;cursor:pointer;transition:all .2s}
+.btn-skip:hover{border-color:var(--accent2);color:var(--accent2)}
+
+/* ══ RESULTADOS ══ */
+#resultsScreen{max-width:700px;margin:0 auto}
+.results-hero{text-align:center;padding:36px 28px 24px;border-radius:20px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:20px;box-shadow:var(--card-shadow)}
+.result-emoji{font-size:60px;margin-bottom:8px;animation:pulse 1.5s ease-in-out infinite}
+.result-title{font-family:var(--font-head);font-size:28px;color:var(--accent2);margin-bottom:5px}
+.result-score{font-size:56px;font-weight:700;color:var(--accent2);line-height:1;margin:10px 0}
+.result-sub{font-size:14px;color:var(--text2)}
+.result-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.result-stat{padding:9px 18px;border-radius:20px;background:rgba(0,0,0,.3);border:1px solid var(--border);text-align:center}
+.result-stat-val{font-size:17px;font-weight:700;color:var(--text)}
+.result-stat-lbl{font-size:10px;color:var(--text3)}
+.review-section{margin-top:20px}
+.review-title{font-size:17px;font-weight:600;color:var(--accent2);margin-bottom:12px}
+.review-item{padding:14px 18px;margin-bottom:9px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border)}
+.review-item-q{font-size:13px;color:var(--text2);margin-bottom:7px;font-weight:500}
+.review-item-answers{display:flex;flex-direction:column;gap:5px}
+.review-answer{display:flex;align-items:center;gap:9px;font-size:13px;padding:6px 11px;border-radius:8px}
+.review-answer.correct-ans{background:rgba(67,217,178,.1);color:var(--success)}
+.review-answer.user-wrong{background:rgba(255,107,107,.1);color:var(--danger)}
+.review-answer.neutral{color:var(--text2)}
+.review-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.results-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+
+/* ══ STATS ══ */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{padding:18px;border-radius:16px;background:var(--bg-card);border:1px solid var(--border);text-align:center;transition:all .3s;box-shadow:var(--card-shadow)}
+.stat-card:hover{transform:translateY(-3px)}
+.stat-card-icon{font-size:24px;margin-bottom:6px}
+.stat-card-val{font-size:26px;font-weight:700;color:var(--accent2)}
+.stat-card-lbl{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ══ CREAR QUIZ ══ */
+#createScreen{max-width:760px;margin:0 auto}
+.create-form{padding:28px;margin-bottom:20px}
+.q-block{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;position:relative}
+.q-block-title{font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:12px;letter-spacing:.5px;text-transform:uppercase}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.opt-row{display:flex;align-items:center;gap:8px}
+.opt-radio{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+.opt-label{font-size:11px;color:var(--text3);font-weight:600;width:14px;flex-shrink:0}
+.remove-q-btn{position:absolute;top:14px;right:14px;background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.3);color:var(--danger);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.remove-q-btn:hover{background:rgba(255,107,107,.3)}
+.add-q-btn{padding:11px 20px;background:var(--glow);border:1px solid var(--border2);border-radius:11px;color:var(--accent2);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:18px}
+.add-q-btn:hover{background:rgba(87,197,192,.2)}
+.pending-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(255,179,71,.15);border:1px solid rgba(255,179,71,.3);border-radius:20px;font-size:11px;color:var(--warn);font-weight:600}
+
+/* ══ VERIFICAR ══ */
+#verifyScreen{max-width:700px;margin:0 auto}
+.verify-box{padding:28px;margin-bottom:20px}
+.verify-result{margin-top:20px;display:none}
+.verify-result.visible{display:block}
+.credibility-bar-wrap{height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.credibility-bar{height:100%;border-radius:99px;transition:width .8s ease}
+.credibility-label{font-size:22px;font-weight:700;margin-bottom:4px}
+.verdict-chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.verdict-chip{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.4px}
+.v-high{background:rgba(67,217,178,.2);border:1px solid rgba(67,217,178,.3);color:var(--success)}
+.v-mid{background:rgba(255,179,71,.2);border:1px solid rgba(255,179,71,.3);color:var(--warn)}
+.v-low{background:rgba(255,107,107,.2);border:1px solid rgba(255,107,107,.3);color:var(--danger)}
+.verify-detail{font-size:13px;color:var(--text2);line-height:1.7;padding:14px;background:rgba(0,0,0,.2);border-radius:10px;border-left:3px solid var(--accent);margin-top:12px}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent2);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+
+/* ══ ADMIN ══ */
+#adminScreen{max-width:900px;margin:0 auto}
+.admin-tabs{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap}
+.admin-tab{padding:9px 18px;border-radius:20px;border:1px solid var(--border);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;background:transparent}
+.admin-tab.active{background:rgba(240,192,96,.12);border-color:var(--gold);color:var(--gold)}
+.quiz-review-card{padding:20px;border-radius:16px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:14px;box-shadow:var(--card-shadow)}
+.qrc-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.qrc-meta{flex:1}
+.qrc-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:3px}
+.qrc-sub{font-size:12px;color:var(--text3)}
+.qrc-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.qrc-preview{background:rgba(0,0,0,.2);border-radius:10px;padding:12px}
+.qrc-q{font-size:12px;color:var(--text2);margin-bottom:5px}
+.qrc-opts{display:flex;flex-wrap:wrap;gap:5px}
+.qrc-opt{font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid var(--border);color:var(--text3)}
+.qrc-opt.correct{border-color:rgba(67,217,178,.4);color:var(--success);background:rgba(67,217,178,.08)}
+.admin-stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.admin-stat{padding:16px 22px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border);text-align:center;min-width:120px}
+.admin-stat-val{font-size:24px;font-weight:700;color:var(--accent2)}
+.admin-stat-lbl{font-size:11px;color:var(--text3);margin-top:2px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);font-size:14px}
+.empty-state-icon{font-size:40px;margin-bottom:10px}
+.user-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:8px;gap:12px;flex-wrap:wrap}
+.user-row-info{display:flex;align-items:center;gap:10px;flex:1}
+.user-row-name{font-size:14px;font-weight:500;color:var(--text)}
+.user-row-meta{font-size:11px;color:var(--text3)}
+.badge-admin{background:rgba(240,192,96,.2);border:1px solid rgba(240,192,96,.3);color:var(--gold);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700}
+.badge-banned{background:rgba(255,107,107,.2);border:1px solid rgba(255,107,107,.3);color:var(--danger);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700}
+
+/* ══ MODAL ══ */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);align-items:center;justify-content:center;overflow-y:auto;animation:fadeIn .3s ease}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:28px;max-width:520px;width:94%;animation:floatIn .4s ease;max-height:85vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.4);margin:auto}
+.modal-title{font-family:var(--font-head);font-size:19px;color:var(--accent2);margin-bottom:14px}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* ══ PERFIL ANIMAL ══ */
+.profile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.profile-opt{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:10px;border-radius:12px;border:2px solid transparent;transition:all .3s}
+.profile-opt:hover{border-color:var(--accent);background:var(--glow);transform:translateY(-3px)}
+.profile-opt.selected{border-color:var(--accent2);background:var(--glow)}
+.profile-opt-emoji{font-size:36px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--glow)}
+.profile-opt-name{font-size:10px;color:var(--text2);text-align:center;font-weight:500}
+.profile-opt-danger{font-size:8px;color:var(--danger);text-align:center;font-weight:700}
+
+/* ══ TOUR ══ */
+#tour-overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);align-items:center;justify-content:center}
+#tour-overlay.open{display:flex}
+.tour-box{background:var(--bg-alt);border:1px solid var(--border2);border-radius:24px;padding:32px;max-width:440px;width:90%;text-align:center;animation:floatIn .4s ease}
+.tour-jelly{font-size:72px;margin-bottom:12px;animation:jellybob 1.2s ease-in-out infinite}
+.tour-title{font-family:var(--font-head);font-size:22px;color:var(--accent2);margin-bottom:8px}
+.tour-text{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:20px}
+.tour-dots{display:flex;gap:7px;justify-content:center;margin-bottom:18px}
+.tour-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);transition:all .3s}
+.tour-dot.active{background:var(--accent2);width:22px;border-radius:4px}
+.tour-actions{display:flex;gap:10px;justify-content:center}
+
+/* ══ MEDUSA ══ */
+#jellyfish-container{position:fixed;bottom:28px;right:28px;z-index:400;cursor:pointer;filter:drop-shadow(0 0 12px var(--accent));animation:glowPulse 3s ease-in-out infinite}
+#jellyfish-svg{transition:all .3s;width:80px;height:100px}
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 8px var(--accent))}50%{filter:drop-shadow(0 0 22px var(--accent2))}}
+#jelly-bubble{position:fixed;bottom:148px;right:28px;z-index:401;max-width:220px;background:var(--bg-card);border:1px solid var(--border);border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:13px;color:var(--text);line-height:1.5;backdrop-filter:blur(20px);transition:all .3s;pointer-events:none;opacity:0;transform:translateY(8px)}
+#jelly-bubble.show{opacity:1;transform:translateY(0)}
+
+/* ══ TOAST ══ */
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg-alt);border:1px solid var(--border2);padding:11px 20px;border-radius:12px;font-size:13px;color:var(--text);z-index:9999;transition:transform .3s ease;white-space:nowrap;backdrop-filter:blur(20px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+@media(max-width:600px){
+  #jellyfish-container{bottom:16px;right:16px;width:60px}
+  #jellyfish-svg{width:60px;height:75px}
+  #jelly-bubble{right:16px;max-width:160px}
+  .profile-grid{grid-template-columns:repeat(3,1fr)}
+  .opts-grid{grid-template-columns:1fr}
+  .qrc-actions{flex-direction:column;width:100%}
+  .qrc-actions button{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="ocean-bg">
+  <div class="wave-layer"></div>
+  <div class="wave-layer"></div>
+  <div class="wave-layer"></div>
+</div>
+<div id="toast"></div>
+
+<!-- ══ AUTH WALL ══ -->
+<div id="authWall">
+  <div id="ocean-bg-auth" style="position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden">
+    <div style="position:absolute;bottom:0;left:-50%;width:200%;height:120px;animation:waveDrift 14s linear infinite;border-radius:50% 50% 0 0;opacity:.35;background:var(--wave-color1)"></div>
+  </div>
+  <div class="auth-container" style="position:relative;z-index:1">
+    <div class="auth-hero">
+      <span class="auth-hero-emoji">🪼</span>
+      <h1>Océano Quiz</h1>
+      <p>Sumérgete en el conocimiento marino. Aprende, juega y descubre la belleza de nuestros océanos.</p>
+    </div>
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">Iniciar sesión</div>
+        <div class="auth-tab" id="authTabReg" onclick="switchAuthTab('register')">Registrarse</div>
+      </div>
+      <!-- LOGIN -->
+      <div class="auth-panel active" id="authPanelLogin">
+        <div class="form-group">
+          <label class="form-label">Usuario</label>
+          <input class="form-input" id="loginUser" placeholder="tu_usuario">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraseña</label>
+          <input type="password" class="form-input" id="loginPass" placeholder="••••••••">
+        </div>
+        <button class="btn-primary" id="loginBtn">Sumergirse 🌊</button>
+        <div class="err-msg" id="loginErr"></div>
+      </div>
+      <!-- REGISTRO -->
+      <div class="auth-panel" id="authPanelReg">
+        <div class="form-group">
+          <label class="form-label">Nombre de usuario</label>
+          <input class="form-input" id="regUser" placeholder="máx 20 caracteres" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraseña</label>
+          <input type="password" class="form-input" id="regPass" placeholder="mínimo 4 caracteres">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Código admin (opcional)</label>
+          <input class="form-input" id="regAdminCode" placeholder="Solo si tienes uno">
+        </div>
+        <button class="btn-primary" id="registerBtn">Crear cuenta 🐠</button>
+        <div class="err-msg" id="regErr"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MEDUSA ══ -->
+<div id="jellyfish-container" title="¡Habla conmigo!" style="display:none">
+  <svg id="jellyfish-svg" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="40" cy="38" rx="32" ry="28" fill="var(--accent)" opacity="0.85"/>
+    <ellipse cx="40" cy="32" rx="26" ry="20" fill="var(--accent2)" opacity="0.4"/>
+    <ellipse cx="30" cy="24" rx="8" ry="5" fill="white" opacity="0.22" transform="rotate(-15 30 24)"/>
+    <circle cx="32" cy="36" r="5" fill="white"/>
+    <circle cx="48" cy="36" r="5" fill="white"/>
+    <circle id="eye-l" cx="33" cy="37" r="3" fill="#1a3a5c"/>
+    <circle id="eye-r" cx="49" cy="37" r="3" fill="#1a3a5c"/>
+    <circle cx="34" cy="36" r="1" fill="white"/>
+    <circle cx="50" cy="36" r="1" fill="white"/>
+    <path id="jelly-mouth" d="M33 45 Q40 51 47 45" stroke="#1a3a5c" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M22 62 Q18 72 22 82" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7"/>
+    <path d="M30 65 Q27 76 30 85" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+    <path d="M40 66 Q40 77 40 87" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.9"/>
+    <path d="M50 65 Q53 76 50 85" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+    <path d="M58 62 Q62 72 58 82" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7"/>
+  </svg>
+</div>
+<div id="jelly-bubble" style="display:none"></div>
+
+<!-- ══ TOUR ══ -->
+<div id="tour-overlay">
+  <div class="tour-box">
+    <div class="tour-jelly" id="tour-jelly">🪼</div>
+    <div class="tour-title" id="tour-title">¡Hola! Soy Marina</div>
+    <div class="tour-text" id="tour-text">Tu guía por el Océano Quiz.</div>
+    <div class="tour-dots" id="tour-dots"></div>
+    <div class="tour-actions">
+      <button class="btn-secondary" id="tour-skip">Saltar tour</button>
+      <button class="btn-primary" style="width:auto;padding:11px 24px" id="tour-next">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL CRIATURA ══ -->
+<div class="modal-overlay" id="creatureModal">
+  <div class="modal-box">
+    <div id="creatureCard"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('creatureModal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL PERFIL ══ -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal-box">
+    <div class="modal-title">🐠 Elige tu animal marino</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Algunos están en peligro de extinción. ¡Conociéndolos los protegemos!</p>
+    <div class="profile-grid" id="profileGrid"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('profileModal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" style="display:none">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="logo" id="logoBtn">
+      <svg viewBox="0 0 26 26" fill="none"><path d="M3 18c3-4 7-6 10-4s7 0 10-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 13c3-4 7-6 10-4s7 0 10-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.6"/><circle cx="13" cy="11" r="4" fill="currentColor" opacity="0.2"/><circle cx="13" cy="11" r="2" fill="currentColor"/></svg>
+      Océano Quiz
+    </div>
+    <div class="nav-links" id="navLinks">
+      <button class="nav-btn active" data-screen="homeScreen">Inicio</button>
+      <button class="nav-btn" data-screen="statsScreen">Estadísticas</button>
+      <button class="nav-btn" data-screen="createScreen">Crear Quiz</button>
+      <button class="nav-btn" data-screen="verifyScreen">Verificar Info</button>
+      <button class="nav-btn admin-btn" data-screen="adminScreen" id="adminNavBtn" style="display:none">⚙ Admin</button>
+    </div>
+    <div class="top-right">
+      <button class="theme-toggle-btn" id="themeToggle" title="Cambiar tema">🌙</button>
+      <button class="vol-btn" id="volBtn" title="Voz">🔊</button>
+      <div class="user-chip" id="userChip">
+        <div class="avatar" id="topAvatar"><span id="topAvatarInner">?</span></div>
+        <span class="user-chip-name" id="topName">Usuario</span>
+      </div>
+      <button class="logout-btn" id="logoutBtn" title="Cerrar sesión">↩</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="homeScreen" class="screen active">
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <h2 id="welcomeMsg">¡Bienvenido! 🌊</h2>
+        <p>¿Qué quieres explorar hoy?</p>
+      </div>
+      <div class="stats-chips">
+        <div class="stat-chip"><div class="stat-chip-val" id="chipTotal">0</div><div class="stat-chip-lbl">Quizzes</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" id="chipAvg">0%</div><div class="stat-chip-lbl">Promedio</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" id="chipPoints">0</div><div class="stat-chip-lbl">Puntos</div></div>
+      </div>
+    </div>
+    <div class="section-title">Categorías</div>
+    <div class="section-sub">Elige un tema para comenzar tu quiz</div>
+    <div class="categories-grid" id="categoriesGrid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quizScreen" class="screen">
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <div class="quiz-cat" id="quizCatLabel"></div>
+        <div class="quiz-score-live" id="quizScoreLive">⭐ 0 / 0</div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quizProgress" style="width:0%"></div></div>
+    </div>
+    <div class="question-card">
+      <div class="question-num" id="qNum"></div>
+      <div class="question-text" id="qText"></div>
+      <div class="answers-grid" id="answersGrid"></div>
+    </div>
+    <div class="quiz-actions">
+      <button class="btn-skip" id="btnSkip">Saltar →</button>
+      <button class="btn-next" id="btnNext">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div id="resultsScreen" class="screen">
+    <div class="results-hero glass-card">
+      <div class="result-emoji" id="resultEmoji">🪼</div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-stats" id="resultStats"></div>
+    </div>
+    <div class="review-section">
+      <div class="review-title">📋 Revisión de respuestas</div>
+      <div id="reviewList"></div>
+    </div>
+    <div class="results-actions">
+      <button class="btn-secondary" id="playAgainBtn">Jugar de nuevo</button>
+      <button class="btn-primary" style="width:auto;padding:11px 22px" id="goHomeBtn">Volver al inicio</button>
+    </div>
+  </div>
+
+  <!-- ESTADÍSTICAS -->
+  <div id="statsScreen" class="screen">
+    <div class="section-title">Estadísticas</div>
+    <div class="section-sub">Tu progreso en el océano del conocimiento</div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="section-title" style="font-size:18px;margin-top:8px">Historial reciente</div>
+    <div id="historyList" style="margin-top:14px"></div>
+  </div>
+
+  <!-- CREAR QUIZ -->
+  <div id="createScreen" class="screen">
+    <div class="section-title">Crear Quiz</div>
+    <div class="section-sub">Tu quiz será revisado y aprobado por un administrador antes de publicarse.</div>
+    <div class="glass-card create-form">
+      <div class="form-group">
+        <label class="form-label">Título del quiz</label>
+        <input class="form-input" id="cqTitle" placeholder="Ej: Curiosidades del Arrecife de Coral">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categoría / Tema</label>
+        <input class="form-input" id="cqCategory" placeholder="Ej: Biología Marina, Historia, Ciencia...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción breve</label>
+        <textarea class="form-input" id="cqDesc" rows="2" placeholder="¿De qué trata tu quiz?"></textarea>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-size:14px;font-weight:600;color:var(--accent2)">Preguntas <span id="qCount" style="color:var(--text3)">(mín. 3, máx. 10)</span></div>
+      </div>
+      <div id="questionsContainer"></div>
+      <button class="add-q-btn" id="addQBtn">+ Agregar pregunta</button>
+      <div class="err-msg" id="createErr"></div>
+      <div class="ok-msg" id="createOk"></div>
+      <button class="btn-primary" id="submitQuizBtn">Enviar para revisión 📬</button>
+    </div>
+
+    <div style="margin-top:28px">
+      <div class="section-title" style="font-size:18px">Mis quizzes enviados</div>
+      <div id="myQuizzesList" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- VERIFICAR INFORMACIÓN -->
+  <div id="verifyScreen" class="screen">
+    <div class="section-title">Verificar Información</div>
+    <div class="section-sub">Ingresa una afirmación y analiza qué tan confiable es con inteligencia artificial.</div>
+    <div class="glass-card verify-box">
+      <div class="form-group">
+        <label class="form-label">Afirmación o dato a verificar</label>
+        <textarea class="form-input" id="verifyInput" rows="4" placeholder="Ej: Los delfines son peces y respiran bajo el agua..."></textarea>
+      </div>
+      <button class="btn-primary" id="verifyBtn">Analizar veracidad 🔍</button>
+
+      <div class="verify-result" id="verifyResult">
+        <div class="divider"></div>
+        <div id="verifyLoading" style="text-align:center;padding:20px;display:none">
+          <div class="spinner"></div>
+          <p style="color:var(--text2);font-size:13px;margin-top:10px">Analizando con IA...</p>
+        </div>
+        <div id="verifyOutput" style="display:none">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+            <div class="credibility-label" id="vLabel"></div>
+            <div id="vChips" class="verdict-chips"></div>
+          </div>
+          <div class="credibility-bar-wrap">
+            <div class="credibility-bar" id="vBar"></div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px" id="vPctLabel"></div>
+          <div class="verify-detail" id="vDetail"></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:12px;font-style:italic">⚠ Este análisis es orientativo. Siempre consulta fuentes primarias para información importante.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Historial de verificaciones -->
+    <div style="margin-top:28px">
+      <div class="section-title" style="font-size:18px">Verificaciones recientes</div>
+      <div id="verifyHistory" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="adminScreen" class="screen">
+    <div class="section-title">⚙ Panel de Administración</div>
+    <div class="section-sub">Gestiona quizzes pendientes, usuarios y contenido de la plataforma.</div>
+
+    <div class="admin-stat-row" id="adminStatRow"></div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-admin-tab="pending">Quizzes pendientes</button>
+      <button class="admin-tab" data-admin-tab="approved">Quizzes aprobados</button>
+      <button class="admin-tab" data-admin-tab="users">Usuarios</button>
+    </div>
+
+    <div id="adminPanelPending"></div>
+    <div id="adminPanelApproved" style="display:none"></div>
+    <div id="adminPanelUsers" style="display:none"></div>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   OCÉANO QUIZ ULTIMATE — v7.0 COMPLETO
+══════════════════════════════════════════════════════════════ */
+
+// ═══════ STORAGE ═══════
+const ls  = (k,d) => { try { const v=localStorage.getItem(k); return v?JSON.parse(v):d; } catch{return d;} };
+const lss = (k,v) => { try { localStorage.setItem(k,JSON.stringify(v)); } catch{} };
+
+const getUsers     = ()   => ls('oq_users',[]);
+const saveUsers    = u    => lss('oq_users',u);
+const getCurrent   = ()   => ls('oq_me',null);
+const setCurrent   = u    => lss('oq_me',u);
+const getUserData  = uid  => ls('oq_ud_'+uid,{points:0,history:[],tourDone:false});
+const saveUserData = (uid,d) => lss('oq_ud_'+uid,d);
+const getPending   = ()   => ls('oq_pending',[]);
+const savePending  = d    => lss('oq_pending',d);
+const getApproved  = ()   => ls('oq_approved',[]);
+const saveApproved = d    => lss('oq_approved',d);
+const getVerifyHistory = uid => ls('oq_vh_'+uid,[]);
+const saveVerifyHistory = (uid,d) => lss('oq_vh_'+uid,d);
+
+// ═══════ GLOBALS ═══════
+let currentUser = null;
+let QS = {};
+let tourStep = 0;
+let jellyBubbleTimer;
+let qBlocks = [];
+const ADMIN_CODE = [aqui contraseña]
+const RND = arr => arr[Math.floor(Math.random()*arr.length)];
+
+// ═══════ VOZ ═══════
+const VOZ = {
+  enabled: true, synth: window.speechSynthesis, vozObj: null, _ready: false,
+  init() {
+    const cargar = () => {
+      const voces = this.synth.getVoices();
+      if(!voces.length) return;
+      const pref = [
+        v=>/es.mx/i.test(v.lang)&&/female|mujer|mónica|sabina/i.test(v.name),
+        v=>/^es/i.test(v.lang)&&/female|mujer|mónica|sabina|helena/i.test(v.name),
+        v=>/^es/i.test(v.lang),
+      ];
+      for(const fn of pref){ const v=voces.find(fn); if(v){this.vozObj=v;break;} }
+      if(!this.vozObj&&voces.length) this.vozObj=voces[0];
+      this._ready=true;
+    };
+    cargar(); this.synth.addEventListener('voiceschanged',cargar);
+  },
+  hablar(texto,rate=0.92,pitch=1.05){
+    if(!this.enabled||!this._ready) return;
+    this.synth.cancel();
+    const u=new SpeechSynthesisUtterance(texto);
+    u.lang='es-MX'; if(this.vozObj) u.voice=this.vozObj;
+    u.rate=rate; u.pitch=pitch; u.volume=1;
+    this.synth.speak(u);
+  },
+  detener(){ this.synth.cancel(); },
+  toggle(){
+    this.enabled=!this.enabled;
+    if(!this.enabled) this.detener();
+    document.getElementById('volBtn').textContent=this.enabled?'🔊':'🔇';
+    toast(this.enabled?'🔊 Voz activada':'🔇 Voz desactivada');
+  }
+};
+
+// ═══════ FRASES ═══════
+const F = {
+  bienvenida: n => RND([
+    `¡Hola ${n}! Estoy lista para ayudarte. ¡Vamos a aprender juntos!`,
+    `¡Bienvenido ${n}! Me alegra verte de nuevo. ¿Listo para explorar?`,
+    `¡Hola ${n}! Soy Marina, tu guía marina.`,
+  ]),
+  correcto: () => RND(['¡Muy bien! Sabías esa.','¡Excelente!','¡Sí! Lo lograste.','¡Correcto! Sigues así.',]),
+  incorrecto: r => RND([`Ay, casi. Era ${r}.`,`Descuida, era ${r}.`,`Tranquilo, era ${r}.`,]),
+  final: (n,pct,cat) => RND([
+    `¡Lo lograste ${n}! Terminaste ${cat} con ${pct} porciento.`,
+    `¡Muy bien ${n}! ${pct} porciento en ${cat}.`,
+  ]),
+};
+
+// ═══════ CRIATURAS ═══════
+const CREATURES = {
+  medusa:{nombre:'Medusa',cientifico:'Aurelia aurita',emoji:'🪼',peligro:false,
+    caracteres:'Sin cerebro ni corazón, las medusas son 95% agua.',
+    come:'Plancton y larvas de peces.',
+    habitat:'Todos los océanos del mundo.',
+    curiosidades:['Existen hace 500 millones de años.','Son 95% agua.','Algunas son bioluminiscentes.']},
+  ajolote:{nombre:'Ajolote',cientifico:'Ambystoma mexicanum',emoji:'🦎',peligro:true,
+    caracteres:'Anfibio mexicano que mantiene características juveniles toda su vida.',
+    come:'Insectos pequeños, gusanos y animales acuáticos.',
+    habitat:'Lagos de México. Casi extinto en estado salvaje.',
+    curiosidades:['¡En peligro CRÍTICO!','Puede regenerar extremidades y órganos.','Su nombre viene del dios azteca Xólotl.']},
+  ballena:{nombre:'Ballena Azul',cientifico:'Balaenoptera musculus',emoji:'🐋',peligro:true,
+    caracteres:'El animal más grande que jamás ha existido.',
+    come:'Krill. Una adulta consume hasta 4 toneladas diarias.',
+    habitat:'Todos los océanos del mundo.',
+    curiosidades:['Pueden pesar 200 toneladas.','Su corazón pesa 400 kg.','En peligro de extinción.']},
+  tortuga:{nombre:'Tortuga Marina',cientifico:'Chelonia mydas',emoji:'🐢',peligro:true,
+    caracteres:'Majestuosas navegantes de los océanos.',
+    come:'Algas, medusas y esponjas.',
+    habitat:'Aguas cálidas de todos los océanos.',
+    curiosidades:['¡En peligro por contaminación plástica!','Nadan miles de km a su playa natal.','Viven más de 100 años.']},
+  pulpo:{nombre:'Pulpo',cientifico:'Octopus vulgaris',emoji:'🐙',peligro:false,
+    caracteres:'Tiene 9 cerebros: uno central y uno en cada tentáculo.',
+    come:'Cangrejos, camarones y peces.',
+    habitat:'Océanos templados y tropicales.',
+    curiosidades:['Tienen 3 corazones.','Cambian color en milisegundos.','Maestros del escape.']},
+};
+
+const PROFILE_AVATARS = [
+  {id:'medusa',emoji:'🪼',name:'Medusa',peligro:false,creature:'medusa'},
+  {id:'ajolote',emoji:'🦎',name:'Ajolote',peligro:true,creature:'ajolote'},
+  {id:'ballena',emoji:'🐋',name:'Ballena Azul',peligro:true,creature:'ballena'},
+  {id:'tortuga',emoji:'🐢',name:'Tortuga Marina',peligro:true,creature:'tortuga'},
+  {id:'pulpo',emoji:'🐙',name:'Pulpo',peligro:false,creature:'pulpo'},
+  {id:'delfin',emoji:'🐬',name:'Delfín',peligro:true,creature:null},
+  {id:'tiburon',emoji:'🦈',name:'Tiburón',peligro:false,creature:null},
+  {id:'cangrejo',emoji:'🦀',name:'Cangrejo',peligro:false,creature:null},
+];
+
+// ═══════ CATEGORÍAS BASE ═══════
+const BASE_CATS = [
+  {id:'geo',name:'Geografía',icon:'🌍',official:true,questions:[
+    {q:'¿Cuál es el océano más grande?',opts:['Atlántico','Pacífico','Índico','Ártico'],correct:1},
+    {q:'¿Capital de Francia?',opts:['París','Lyon','Marsella','Burdeos'],correct:0},
+    {q:'¿En qué continente está Brasil?',opts:['África','Asia','América','Europa'],correct:2},
+    {q:'¿Cuál es el país más grande?',opts:['China','EE.UU','Rusia','Canadá'],correct:2},
+  ]},
+  {id:'ocean',name:'El Océano',icon:'🐠',official:true,questions:[
+    {q:'¿Animal marino más grande?',opts:['Tiburón ballena','Cachalote','Ballena azul','Raya'],correct:2},
+    {q:'¿Porcentaje del océano explorado (aprox)?',opts:['<5%','20%','50%','>80%'],correct:0},
+    {q:'¿Qué porcentaje de la Tierra cubre el océano?',opts:['51%','61%','71%','81%'],correct:2},
+    {q:'¿Cuál es la fosa más profunda?',opts:['Puerto Rico','Marianas','Perú','Tonga'],correct:1},
+  ]},
+  {id:'sci',name:'Ciencia',icon:'🔬',official:true,questions:[
+    {q:'¿Planetas en el sistema solar?',opts:['7','8','9','10'],correct:1},
+    {q:'¿Temperatura de ebullición del agua?',opts:['90°C','95°C','100°C','105°C'],correct:2},
+    {q:'¿Raíz cuadrada de 144?',opts:['11','12','13','14'],correct:1},
+    {q:'¿Gas usado en la fotosíntesis?',opts:['CO₂','N₂','O₂','H₂'],correct:0},
+  ]},
+];
+
+function getAllCategories(){
+  const approved = getApproved();
+  return [...BASE_CATS, ...approved.map(q=>({
+    id:'user_'+q.id, name:q.title, icon:'🌟', official:false,
+    questions:q.questions, authorName:q.authorName
+  }))];
+}
+
+// ═══════ TOUR ═══════
+const TOUR_STEPS = [
+  {jelly:'🪼',title:'¡Hola! Soy Marina',text:'Soy tu guía en el Océano Quiz. Te llevaré a conocer todo. ¡Vamos!',voice:'¡Hola! Soy Marina, tu guía.'},
+  {jelly:'🎯',title:'Los Quizzes',text:'Elige cualquier categoría y responde las preguntas. ¡También puedes crear los tuyos!',voice:'Elige una categoría y responde las preguntas.'},
+  {jelly:'🔍',title:'Verificar Información',text:'En "Verificar Info" puedes ingresar cualquier afirmación y la IA analizará qué tan confiable es.',voice:'Puedes verificar información con inteligencia artificial.'},
+  {jelly:'✏',title:'Crear Quizzes',text:'En "Crear Quiz" puedes enviar tu propio quiz. Un administrador lo revisará antes de publicarlo.',voice:'Puedes crear tus propios quizzes para que todos jueguen.'},
+  {jelly:'🪼',title:'¡Estás listo!',text:'Estaré aquí abajo si me necesitas. ¡Que el océano te acompañe!',voice:'¡Ya sabes todo! Mucho éxito.'},
+];
+
+function startTour(){
+  tourStep=0;
+  document.getElementById('tour-overlay').classList.add('open');
+  renderTourStep();
+}
+function renderTourStep(){
+  const s=TOUR_STEPS[tourStep];
+  document.getElementById('tour-jelly').textContent=s.jelly;
+  document.getElementById('tour-title').textContent=s.title;
+  document.getElementById('tour-text').textContent=s.text;
+  document.getElementById('tour-next').textContent=tourStep===TOUR_STEPS.length-1?'¡Comenzar! 🌊':'Siguiente →';
+  const dots=document.getElementById('tour-dots');
+  dots.innerHTML=TOUR_STEPS.map((_,i)=>`<div class="tour-dot ${i===tourStep?'active':''}"></div>`).join('');
+  VOZ.hablar(s.voice);
+}
+function nextTourStep(){
+  if(tourStep < TOUR_STEPS.length - 1){ tourStep++; renderTourStep(); }
+  else { endTour(); }
+}
+function endTour(){
+  document.getElementById('tour-overlay').classList.remove('open');
+  VOZ.detener();
+  const ud=getUserData(currentUser.id);
+  ud.tourDone=true; saveUserData(currentUser.id,ud);
+  setTimeout(()=>showJellyBubble('¡Ya conoces todo! 🌊'),300);
+}
+
+// ═══════ MEDUSA ═══════
+function setJellyMood(mood){
+  const m=document.getElementById('jelly-mouth');
+  if(!m) return;
+  if(mood==='happy') m.setAttribute('d','M31 44 Q40 53 49 44');
+  else if(mood==='sad') m.setAttribute('d','M33 49 Q40 43 47 49');
+  else m.setAttribute('d','M33 45 Q40 51 47 45');
+}
+function showJellyBubble(msg,duration=4000){
+  const b=document.getElementById('jelly-bubble');
+  if(!b||b.style.display==='none') return;
+  b.textContent=msg; b.classList.add('show');
+  clearTimeout(jellyBubbleTimer);
+  jellyBubbleTimer=setTimeout(()=>b.classList.remove('show'),duration);
+}
+const JELLY_RANDOM=['¡El 70% de la Tierra es océano! 🌊','Los ajolotes están en peligro crítico.','Las medusas existen hace 500 millones de años.','¡Ánimo! Cada pregunta te hace más sabio.','Los corales son animales, ¡no plantas!'];
+function jellyTalk(){
+  const msg=RND(JELLY_RANDOM);
+  setJellyMood('happy'); showJellyBubble(msg,5000);
+  VOZ.hablar(msg,0.9,1.1);
+  setTimeout(()=>setJellyMood('neutral'),3000);
+}
+
+// ═══════ UTILS ═══════
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),3000);
+}
+function showErr(id,msg){ const e=document.getElementById(id); if(!e) return; e.textContent=msg; e.classList.add('visible'); }
+function hideErr(id){ const e=document.getElementById(id); if(e) e.classList.remove('visible'); }
+function showOk(id,msg){ const e=document.getElementById(id); if(!e) return; e.textContent=msg; e.classList.add('visible'); }
+
+// ═══════ TEMA ═══════
+function toggleTheme(){
+  const isLight=document.body.classList.contains('light-mode');
+  document.body.classList.toggle('light-mode');
+  document.getElementById('themeToggle').textContent=isLight?'🌙':'☀️';
+  localStorage.setItem('oq_theme',isLight?'dark':'light');
+}
+
+// ═══════ AUTH WALL ═══════
+function switchAuthTab(tab){
+  // IDs reales en el HTML: authTabLogin/authTabReg y authPanelLogin/authPanelReg
+  const tabMap   = { login:'authTabLogin',   register:'authTabReg'      };
+  const panelMap = { login:'authPanelLogin', register:'authPanelReg'    };
+  ['login','register'].forEach(t=>{
+    const tabEl   = document.getElementById(tabMap[t]);
+    const panelEl = document.getElementById(panelMap[t]);
+    if(tabEl)   tabEl.classList.toggle('active',  t===tab);
+    if(panelEl) panelEl.classList.toggle('active', t===tab);
+  });
+}
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  hideErr('loginErr');
+  const found=getUsers().find(x=>x.username.toLowerCase()===u.toLowerCase()&&x.password===p);
+  if(!found){ showErr('loginErr','⚠ Usuario o contraseña incorrectos.'); return; }
+  if(found.banned){ showErr('loginErr','🚫 Tu cuenta ha sido suspendida.'); return; }
+  loginSuccess(found);
+}
+
+function doRegister(){
+  const u=document.getElementById('regUser').value.trim();
+  const p=document.getElementById('regPass').value;
+  const code=document.getElementById('regAdminCode').value.trim();
+  hideErr('regErr');
+  if(!u||u.length<2){ showErr('regErr','⚠ Mínimo 2 caracteres.'); return; }
+  if(!p||p.length<4){ showErr('regErr','⚠ Contraseña de al menos 4 caracteres.'); return; }
+  const users=getUsers();
+  if(users.find(x=>x.username.toLowerCase()===u.toLowerCase())){ showErr('regErr','⚠ Ese usuario ya existe.'); return; }
+  const nu={id:Date.now()+'',username:u,password:p,isAdmin:code===ADMIN_CODE,banned:false,avatar:'medusa',joined:new Date().toLocaleDateString('es-MX')};
+  users.push(nu); saveUsers(users);
+  loginSuccess(nu);
+}
+
+function loginSuccess(user){
+  currentUser=user; setCurrent(user);
+  // Ocultar auth wall
+  document.getElementById('authWall').classList.add('hidden');
+  // Mostrar app
+  document.getElementById('app').style.display='';
+  document.getElementById('jellyfish-container').style.display='';
+  document.getElementById('jelly-bubble').style.display='';
+  // Admin nav
+  document.getElementById('adminNavBtn').style.display=user.isAdmin?'':'none';
+  updateTopAvatar();
+  document.getElementById('topName').textContent=user.username;
+  renderProfileGrid();
+  VOZ.init();
+  const ud=getUserData(user.id);
+  showScreen('homeScreen');
+  renderHome();
+  if(!ud.tourDone){
+    setTimeout(startTour,600);
+  } else {
+    setJellyMood('happy');
+    setTimeout(()=>{
+      const msg=F.bienvenida(user.username);
+      showJellyBubble(msg); VOZ.hablar(msg);
+    },400);
+  }
+}
+
+function doLogout(){
+  currentUser=null; setCurrent(null);
+  VOZ.detener();
+  document.getElementById('authWall').classList.remove('hidden');
+  document.getElementById('app').style.display='none';
+  document.getElementById('jellyfish-container').style.display='none';
+  document.getElementById('jelly-bubble').style.display='none';
+  // Limpiar todos los campos del formulario
+  ['loginUser','loginPass','regUser','regPass','regAdminCode'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  ['loginErr','regErr'].forEach(id=>hideErr(id));
+  switchAuthTab('login');
+}
+
+// ═══════ PERFIL ═══════
+function renderProfileGrid(){
+  const selected=currentUser?.avatar||'medusa';
+  document.getElementById('profileGrid').innerHTML=PROFILE_AVATARS.map(av=>`
+    <div class="profile-opt ${selected===av.id?'selected':''}" onclick="selectAvatar('${av.id}')">
+      <div class="profile-opt-emoji">${av.emoji}</div>
+      <div class="profile-opt-name">${av.name}</div>
+      ${av.peligro?'<div class="profile-opt-danger">⚠ En peligro</div>':''}
+    </div>`).join('');
+}
+function selectAvatar(aid){
+  if(!currentUser) return;
+  currentUser.avatar=aid;
+  const users=getUsers(); const u=users.find(x=>x.id===currentUser.id);
+  if(u){u.avatar=aid;saveUsers(users);} setCurrent(currentUser);
+  updateTopAvatar(); renderProfileGrid();
+  const av=PROFILE_AVATARS.find(a=>a.id===aid);
+  toast(`${av.emoji} ${av.name} seleccionado`);
+  if(av.creature) setTimeout(()=>showCreature(av.creature),300);
+  closeModal('profileModal');
+}
+function updateTopAvatar(){
+  if(!currentUser) return;
+  const av=PROFILE_AVATARS.find(a=>a.id===currentUser.avatar)||PROFILE_AVATARS[0];
+  document.getElementById('topAvatarInner').textContent=av.emoji;
+}
+
+// ═══════ CRIATURA ═══════
+function showCreature(cid){
+  const c=CREATURES[cid]; if(!c) return;
+  const danger=c.peligro?'danger':'safe';
+  const badge=c.peligro?'⚠️ EN PELIGRO DE EXTINCIÓN':'✓ Población Estable';
+  document.getElementById('creatureCard').innerHTML=`
+    <div style="text-align:center;height:180px;background:linear-gradient(135deg,var(--glow),var(--glow2));border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:110px;animation:creatureSwim 3s ease-in-out infinite">${c.emoji}</div>
+    <div style="font-family:var(--font-head);font-size:24px;color:var(--accent2);margin-bottom:3px">${c.nombre}</div>
+    <div style="font-size:13px;color:var(--text2);font-style:italic;margin-bottom:10px">${c.cientifico}</div>
+    <div class="creature-badge ${danger}" style="display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:14px">${badge}</div>
+    ${['Características:'+c.caracteres,'Alimentación:'+c.come,'Hábitat:'+c.habitat].map(s=>{const[t,...rest]=s.split(':');return`<div style="background:rgba(0,0,0,.2);border-left:3px solid var(--accent);border-radius:10px;padding:11px;margin-bottom:10px"><div style="font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:5px;text-transform:uppercase">${t}</div><div style="font-size:13px;color:var(--text2);line-height:1.6">${rest.join(':')}</div></div>`;}).join('')}
+    <div style="background:rgba(0,0,0,.2);border-left:3px solid var(--accent);border-radius:10px;padding:11px">
+      <div style="font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:5px;text-transform:uppercase">Curiosidades</div>
+      <ul style="font-size:13px;color:var(--text2);line-height:1.7;padding-left:16px">${c.curiosidades.map(cu=>`<li>${cu}</li>`).join('')}</ul>
+    </div>`;
+  openModal('creatureModal');
+}
+
+// ═══════ NAVEGACIÓN ═══════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
+  if(id==='statsScreen') renderStats();
+  if(id==='homeScreen') renderHome();
+  if(id==='createScreen') renderMyQuizzes();
+  if(id==='adminScreen') renderAdmin();
+  if(id==='verifyScreen') renderVerifyHistory();
+}
+
+// ═══════ HOME ═══════
+function renderHome(){
+  if(!currentUser) return;
+  const ud=getUserData(currentUser.id);
+  document.getElementById('welcomeMsg').textContent=`¡Hola, ${currentUser.username}! 🌊`;
+  document.getElementById('chipTotal').textContent=ud.history.length;
+  const avg=ud.history.length?Math.round(ud.history.reduce((a,b)=>a+b.pct,0)/ud.history.length):0;
+  document.getElementById('chipAvg').textContent=avg+'%';
+  document.getElementById('chipPoints').textContent=ud.points;
+
+  const cats=getAllCategories();
+  const grid=document.getElementById('categoriesGrid');
+  grid.innerHTML=cats.map(cat=>{
+    const played=ud.history.filter(h=>h.catId===cat.id).length;
+    const bestArr=ud.history.filter(h=>h.catId===cat.id);
+    const best=bestArr.length?Math.max(...bestArr.map(h=>h.pct)):null;
+    return `<div class="category-card" onclick="startQuiz('${cat.id}')">
+      ${cat.official?'<div class="cat-badge official">Oficial</div>':'<div class="cat-badge user">Comunidad</div>'}
+      <div class="cat-icon">${cat.icon}</div>
+      <div class="cat-name">${cat.name}</div>
+      <div class="cat-meta">${cat.questions.length} preguntas${played?` · ${played}x jugado`:''}${best!==null?` · Mejor: ${best}%`:''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════ QUIZ ═══════
+function startQuiz(catId){
+  const cats=getAllCategories();
+  const cat=cats.find(c=>c.id===catId); if(!cat) return;
+  const qs=[...cat.questions].sort(()=>Math.random()-.5).slice(0,Math.min(cat.questions.length,8));
+  QS={catId,catName:cat.name,questions:qs,idx:0,score:0,skips:0,answers:[],answered:false};
+  showScreen('quizScreen');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  renderQuestion();
+}
+function renderQuestion(){
+  const{questions,idx,score}=QS; const q=questions[idx];
+  document.getElementById('quizCatLabel').textContent=QS.catName;
+  document.getElementById('quizScoreLive').textContent=`⭐ ${score} / ${questions.length}`;
+  document.getElementById('quizProgress').style.width=((idx/questions.length)*100)+'%';
+  document.getElementById('qNum').textContent=`Pregunta ${idx+1} de ${questions.length}`;
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('btnNext').style.display='none';
+  document.getElementById('btnSkip').style.display='';
+  QS.answered=false;
+  const opts=q.opts.map((o,i)=>({text:o,origIdx:i})).sort(()=>Math.random()-.5);
+  QS._shuffled=opts;
+  const letters=['A','B','C','D'];
+  document.getElementById('answersGrid').innerHTML=opts.map((opt,i)=>`
+    <button class="answer-btn" onclick="selectAnswer(${i},${opt.origIdx===q.correct})">
+      <span class="answer-letter">${letters[i]}</span>${opt.text}
+    </button>`).join('');
+  setTimeout(()=>VOZ.hablar(`Pregunta ${idx+1}. ${q.q}`,0.9,1.05),200);
+}
+function selectAnswer(btnIdx,isCorrect){
+  if(QS.answered) return; QS.answered=true;
+  const btns=document.querySelectorAll('.answer-btn');
+  btns.forEach(b=>b.disabled=true);
+  const corrOrigIdx=QS.questions[QS.idx].correct;
+  const corrShuffIdx=QS._shuffled.findIndex(o=>o.origIdx===corrOrigIdx);
+  if(isCorrect){
+    btns[btnIdx].classList.add('correct'); QS.score++;
+    setJellyMood('happy'); showJellyBubble('¡Correcto! ✨',2500);
+    setTimeout(()=>VOZ.hablar(F.correcto(),0.92,1.08),300);
+  } else {
+    btns[btnIdx].classList.add('wrong'); btns[corrShuffIdx].classList.add('revealed');
+    const correctText=QS._shuffled[corrShuffIdx].text;
+    setJellyMood('sad'); showJellyBubble('No te rindas. 💙',3000);
+    setTimeout(()=>VOZ.hablar(F.incorrecto(correctText),0.88,1.03),300);
+  }
+  QS.answers.push({question:QS.questions[QS.idx].q,opts:QS.questions[QS.idx].opts,correct:corrOrigIdx,chosen:QS._shuffled[btnIdx].origIdx,isCorrect});
+  document.getElementById('quizScoreLive').textContent=`⭐ ${QS.score} / ${QS.questions.length}`;
+  document.getElementById('btnNext').style.display='block';
+  document.getElementById('btnSkip').style.display='none';
+  QS.idx++;
+}
+function skipQuestion(){
+  if(QS.answered){nextQuestion();return;}
+  const q=QS.questions[QS.idx];
+  QS.answers.push({question:q.q,opts:q.opts,correct:q.correct,chosen:-1,isCorrect:false,skipped:true});
+  QS.skips++; QS.idx++; nextQuestion();
+}
+function nextQuestion(){ if(QS.idx>=QS.questions.length){finishQuiz();return;} renderQuestion(); }
+function finishQuiz(){
+  const{score,questions,catId,catName,skips}=QS;
+  const total=questions.length; const pct=Math.round((score/total)*100);
+  const ud=getUserData(currentUser.id);
+  ud.history.unshift({catId,catName,score,total,pct,skips,points:score*10,date:new Date().toLocaleDateString('es-MX')});
+  if(ud.history.length>50) ud.history.pop();
+  ud.points=(ud.points||0)+(score*10);
+  saveUserData(currentUser.id,ud);
+  renderResults(score,total,pct);
+  showScreen('resultsScreen');
+  const f=F.final(currentUser.username,pct,catName);
+  setTimeout(()=>VOZ.hablar(f,0.88,1.05),500);
+}
+function renderResults(score,total,pct){
+  const emoji=pct===100?'🏆':pct>=80?'🌟':pct>=60?'🌊':'🐠';
+  const title=pct===100?'¡Perfecto!':pct>=80?'¡Excelente!':pct>=60?'¡Muy bien!':'Buen intento';
+  document.getElementById('resultEmoji').textContent=emoji;
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultScore').textContent=pct+'%';
+  document.getElementById('resultSub').textContent=`${score} de ${total} preguntas correctas`;
+  document.getElementById('resultStats').innerHTML=`
+    <div class="result-stat"><div class="result-stat-val">${score}/${total}</div><div class="result-stat-lbl">Correctas</div></div>
+    <div class="result-stat"><div class="result-stat-val">+${score*10}</div><div class="result-stat-lbl">Puntos</div></div>
+    <div class="result-stat"><div class="result-stat-val">${QS.skips}</div><div class="result-stat-lbl">Saltadas</div></div>`;
+  const letters=['A','B','C','D'];
+  document.getElementById('reviewList').innerHTML=QS.answers.map((a,i)=>{
+    let h='';
+    if(a.skipped){ h='<div class="review-answer neutral"><div class="review-dot" style="background:var(--text3)"></div>— Saltada</div>'; }
+    else{ a.opts.forEach((opt,idx)=>{const isC=idx===a.correct,isU=idx===a.chosen;let cls='neutral',dot='var(--text3)',pre='';if(isC){cls='correct-ans';dot='var(--success)';pre='✓ ';}if(isU&&!isC){cls='user-wrong';dot='var(--danger)';pre='✗ ';}h+=`<div class="review-answer ${cls}"><div class="review-dot" style="background:${dot}"></div>${pre}${letters[idx]}. ${opt}</div>`;});}
+    return `<div class="review-item"><div class="review-item-q">P${i+1}: ${a.question}</div><div class="review-item-answers">${h}</div></div>`;
+  }).join('');
+  setJellyMood(pct>=60?'happy':'sad');
+  showJellyBubble(pct>=60?`¡${pct}%! 🌟`:`${pct}%... ¡La próxima! 💙`,5000);
+}
+
+// ═══════ ESTADÍSTICAS ═══════
+function renderStats(){
+  if(!currentUser) return;
+  const ud=getUserData(currentUser.id);
+  const total=ud.history.length;
+  const avg=total?Math.round(ud.history.reduce((a,b)=>a+b.pct,0)/total):0;
+  const best=total?Math.max(...ud.history.map(h=>h.pct)):0;
+  document.getElementById('statsGrid').innerHTML=[
+    ['📊',total,'Quizzes jugados'],['🎯',avg+'%','Promedio'],['⭐',best+'%','Mejor resultado'],['💎',ud.points,'Puntos totales'],
+  ].map(([icon,val,lbl])=>`<div class="stat-card"><div class="stat-card-icon">${icon}</div><div class="stat-card-val">${val}</div><div class="stat-card-lbl">${lbl}</div></div>`).join('');
+  const hist=document.getElementById('historyList');
+  if(!ud.history.length){ hist.innerHTML='<div class="empty-state"><div class="empty-state-icon">🌊</div>Aún no has jugado ningún quiz.</div>'; return; }
+  hist.innerHTML=ud.history.slice(0,10).map(h=>`
+    <div class="user-row">
+      <div class="user-row-info">
+        <div>
+          <div class="user-row-name">${h.catName}</div>
+          <div class="user-row-meta">${h.score}/${h.total} correctas · ${h.date}</div>
+        </div>
+      </div>
+      <div style="font-size:18px;font-weight:700;color:${h.pct>=80?'var(--success)':h.pct>=60?'var(--warn)':'var(--danger)'}">${h.pct}%</div>
+    </div>`).join('');
+}
+
+// ═══════ CREAR QUIZ ═══════
+let qBlockCounter=0;
+
+function initCreateScreen(){
+  qBlocks=[];
+  document.getElementById('questionsContainer').innerHTML='';
+  document.getElementById('cqTitle').value='';
+  document.getElementById('cqCategory').value='';
+  document.getElementById('cqDesc').value='';
+  hideErr('createErr');
+  document.getElementById('createOk').classList.remove('visible');
+  addQuestionBlock();
+  addQuestionBlock();
+  addQuestionBlock();
+}
+
+function addQuestionBlock(){
+  if(qBlocks.length>=10){ toast('Máximo 10 preguntas.'); return; }
+  const id=++qBlockCounter;
+  qBlocks.push(id);
+  const div=document.createElement('div');
+  div.className='q-block'; div.id='qblock_'+id;
+  div.innerHTML=`
+    <div class="q-block-title">Pregunta ${qBlocks.length}</div>
+    ${qBlocks.length>3?`<button class="remove-q-btn" onclick="removeQuestionBlock(${id})" title="Eliminar">✕</button>`:''}
+    <div class="form-group">
+      <label class="form-label">Pregunta</label>
+      <input class="form-input" id="qq_${id}" placeholder="Escribe la pregunta aquí...">
+    </div>
+    <div class="opts-grid">
+      ${[0,1,2,3].map(i=>`
+        <div class="opt-row">
+          <input type="radio" class="opt-radio" name="correct_${id}" value="${i}" id="r_${id}_${i}">
+          <label class="opt-label" for="r_${id}_${i}">${String.fromCharCode(65+i)}</label>
+          <input class="form-input" id="opt_${id}_${i}" placeholder="Opción ${String.fromCharCode(65+i)}">
+        </div>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--text3)">Marca el círculo (•) de la opción correcta</div>`;
+  document.getElementById('questionsContainer').appendChild(div);
+  updateQuestionTitles();
+}
+
+function removeQuestionBlock(id){
+  qBlocks=qBlocks.filter(b=>b!==id);
+  document.getElementById('qblock_'+id)?.remove();
+  updateQuestionTitles();
+}
+
+function updateQuestionTitles(){
+  document.getElementById('qCount').textContent=`(${qBlocks.length} pregunta${qBlocks.length===1?'':'s'})`;
+  qBlocks.forEach((id,i)=>{
+    const title=document.querySelector(`#qblock_${id} .q-block-title`);
+    if(title) title.textContent=`Pregunta ${i+1}`;
+  });
+}
+
+function submitQuiz(){
+  hideErr('createErr');
+  document.getElementById('createOk').classList.remove('visible');
+  const title=document.getElementById('cqTitle').value.trim();
+  const category=document.getElementById('cqCategory').value.trim();
+  const desc=document.getElementById('cqDesc').value.trim();
+  if(!title){ showErr('createErr','⚠ Escribe un título para el quiz.'); return; }
+  if(!category){ showErr('createErr','⚠ Indica la categoría o tema.'); return; }
+  if(qBlocks.length<3){ showErr('createErr','⚠ Agrega al menos 3 preguntas.'); return; }
+
+  const questions=[];
+  for(const id of qBlocks){
+    const q=document.getElementById('qq_'+id)?.value.trim();
+    if(!q){ showErr('createErr',`⚠ La pregunta ${qBlocks.indexOf(id)+1} está vacía.`); return; }
+    const opts=[0,1,2,3].map(i=>document.getElementById(`opt_${id}_${i}`)?.value.trim()||'');
+    if(opts.some(o=>!o)){ showErr('createErr',`⚠ Completa todas las opciones de la pregunta ${qBlocks.indexOf(id)+1}.`); return; }
+    const correct=document.querySelector(`input[name="correct_${id}"]:checked`);
+    if(!correct){ showErr('createErr',`⚠ Marca la respuesta correcta de la pregunta ${qBlocks.indexOf(id)+1}.`); return; }
+    questions.push({q,opts,correct:parseInt(correct.value)});
+  }
+
+  const quiz={
+    id: Date.now()+'',
+    title, category, desc, questions,
+    authorId: currentUser.id,
+    authorName: currentUser.username,
+    date: new Date().toLocaleDateString('es-MX'),
+    status:'pending'
+  };
+
+  const pending=getPending();
+  pending.push(quiz);
+  savePending(pending);
+
+  showOk('createOk','✅ ¡Quiz enviado! Un administrador lo revisará antes de publicarlo.');
+  toast('📬 Quiz enviado para revisión');
+  setJellyMood('happy');
+  showJellyBubble('¡Tu quiz fue enviado! Pronto estará disponible. 🌟',5000);
+  VOZ.hablar('¡Tu quiz fue enviado correctamente! Un administrador lo revisará pronto.',0.9,1.05);
+
+  initCreateScreen();
+  renderMyQuizzes();
+}
+
+function renderMyQuizzes(){
+  if(!currentUser) return;
+  const pending=getPending().filter(q=>q.authorId===currentUser.id);
+  const approved=getApproved().filter(q=>q.authorId===currentUser.id);
+  const all=[...approved.map(q=>({...q,status:'approved'})),...pending];
+  const el=document.getElementById('myQuizzesList');
+  if(!all.length){ el.innerHTML='<div class="empty-state"><div class="empty-state-icon">📝</div>Aún no has enviado ningún quiz.</div>'; return; }
+  el.innerHTML=all.map(q=>{
+    const statusIcon=q.status==='approved'?'✅':'⏳';
+    const statusText=q.status==='approved'?'Aprobado':'Pendiente de revisión';
+    const statusColor=q.status==='approved'?'var(--success)':'var(--warn)';
+    return `<div class="quiz-review-card">
+      <div class="qrc-header">
+        <div class="qrc-meta">
+          <div class="qrc-title">${q.title}</div>
+          <div class="qrc-sub">${q.category} · ${q.questions.length} preguntas · ${q.date}</div>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:${statusColor}">${statusIcon} ${statusText}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════ VERIFICAR INFORMACIÓN ═══════
+async function verifyInfo(){
+  const text=document.getElementById('verifyInput').value.trim();
+  if(!text){ toast('⚠ Escribe algo para verificar.'); return; }
+  if(text.length<10){ toast('⚠ Ingresa una afirmación más completa.'); return; }
+
+  const resultBox=document.getElementById('verifyResult');
+  const loading=document.getElementById('verifyLoading');
+  const output=document.getElementById('verifyOutput');
+  resultBox.classList.add('visible');
+  loading.style.display='block';
+  output.style.display='none';
+  document.getElementById('verifyBtn').disabled=true;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`Eres un verificador de información experto. Analiza la afirmación del usuario y responde SOLO con un JSON válido sin marcas de código, con este formato exacto:
+{
+  "score": <número del 0 al 100 que representa el porcentaje de veracidad>,
+  "verdict": "<'VERDADERO'|'MAYORMENTE VERDADERO'|'PARCIALMENTE VERDADERO'|'MAYORMENTE FALSO'|'FALSO'|'SIN VERIFICAR'>",
+  "tags": [<1-3 strings cortos como "Dato científico", "Mito común", "Necesita contexto", etc>],
+  "explanation": "<explicación clara en 2-4 oraciones sobre por qué la afirmación es o no es correcta, con contexto>"
+}
+Responde siempre en español. Se preciso, objetivo y educativo.`,
+        messages:[{role:'user',content:`Verifica esta afirmación: "${text}"`}]
+      })
+    });
+    const data=await response.json();
+    const rawText=data.content?.map(c=>c.text||'').join('')||'';
+    let parsed;
+    try { parsed=JSON.parse(rawText.replace(/```json|```/g,'').trim()); }
+    catch { throw new Error('Respuesta inválida'); }
+
+    loading.style.display='none';
+    output.style.display='block';
+
+    const score=Math.max(0,Math.min(100,parsed.score||0));
+    const barColor=score>=70?'var(--success)':score>=40?'var(--warn)':'var(--danger)';
+    const chipClass=score>=70?'v-high':score>=40?'v-mid':'v-low';
+    const label=score>=80?'✅':score>=60?'⚠️':score>=40?'🔶':'❌';
+
+    document.getElementById('vLabel').textContent=`${label} ${parsed.verdict||'Sin clasificar'}`;
+    document.getElementById('vBar').style.width=score+'%';
+    document.getElementById('vBar').style.background=barColor;
+    document.getElementById('vPctLabel').textContent=`Nivel de veracidad: ${score}%`;
+    document.getElementById('vDetail').textContent=parsed.explanation||'No se pudo obtener una explicación.';
+    document.getElementById('vChips').innerHTML=(parsed.tags||[]).map(t=>`<span class="verdict-chip ${chipClass}">${t}</span>`).join('');
+
+    // Guardar en historial
+    const vh=getVerifyHistory(currentUser.id);
+    vh.unshift({text:text.slice(0,120),score,verdict:parsed.verdict,date:new Date().toLocaleDateString('es-MX')});
+    if(vh.length>10) vh.pop();
+    saveVerifyHistory(currentUser.id,vh);
+    renderVerifyHistory();
+
+  } catch(err){
+    loading.style.display='none';
+    output.style.display='block';
+    document.getElementById('vLabel').textContent='⚠ Error al analizar';
+    document.getElementById('vBar').style.width='0%';
+    document.getElementById('vPctLabel').textContent='';
+    document.getElementById('vDetail').textContent='No se pudo conectar con el servicio de verificación. Verifica tu conexión e inténtalo de nuevo.';
+    document.getElementById('vChips').innerHTML='';
+  }
+  document.getElementById('verifyBtn').disabled=false;
+}
+
+function renderVerifyHistory(){
+  if(!currentUser) return;
+  const vh=getVerifyHistory(currentUser.id);
+  const el=document.getElementById('verifyHistory');
+  if(!vh.length){ el.innerHTML='<div class="empty-state"><div class="empty-state-icon">🔍</div>Aún no has verificado ninguna afirmación.</div>'; return; }
+  el.innerHTML=vh.map(v=>{
+    const c=v.score>=70?'var(--success)':v.score>=40?'var(--warn)':'var(--danger)';
+    return `<div class="user-row">
+      <div class="user-row-info">
+        <div>
+          <div class="user-row-name">"${v.text}${v.text.length>=120?'…':''}"</div>
+          <div class="user-row-meta">${v.verdict} · ${v.date}</div>
+        </div>
+      </div>
+      <div style="font-size:16px;font-weight:700;color:${c}">${v.score}%</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════ PANEL ADMIN ═══════
+let adminTab='pending';
+
+function renderAdmin(){
+  if(!currentUser?.isAdmin) return;
+  const pending=getPending();
+  const approved=getApproved();
+  const users=getUsers();
+
+  document.getElementById('adminStatRow').innerHTML=[
+    ['⏳',pending.length,'Pendientes'],
+    ['✅',approved.length,'Aprobados'],
+    ['👥',users.length,'Usuarios'],
+    ['🚫',users.filter(u=>u.banned).length,'Suspendidos'],
+  ].map(([icon,val,lbl])=>`<div class="admin-stat"><div class="admin-stat-val">${icon} ${val}</div><div class="admin-stat-lbl">${lbl}</div></div>`).join('');
+
+  renderAdminPanel(adminTab);
+}
+
+function switchAdminTab(tab){
+  adminTab=tab;
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.toggle('active',t.dataset.adminTab===tab));
+  ['pending','approved','users'].forEach(p=>{
+    document.getElementById('adminPanel'+p.charAt(0).toUpperCase()+p.slice(1)).style.display=p===tab?'':'none';
+  });
+  renderAdminPanel(tab);
+}
+
+function renderAdminPanel(tab){
+  ['pending','approved','users'].forEach(p=>{
+    document.getElementById('adminPanel'+p.charAt(0).toUpperCase()+p.slice(1)).style.display=p===tab?'':'none';
+  });
+
+  if(tab==='pending'){
+    const pending=getPending();
+    const el=document.getElementById('adminPanelPending');
+    if(!pending.length){ el.innerHTML='<div class="empty-state"><div class="empty-state-icon">✅</div>No hay quizzes pendientes de revisión.</div>'; return; }
+    el.innerHTML=pending.map(q=>renderQuizCard(q,'pending')).join('');
+  }
+  if(tab==='approved'){
+    const approved=getApproved();
+    const el=document.getElementById('adminPanelApproved');
+    if(!approved.length){ el.innerHTML='<div class="empty-state"><div class="empty-state-icon">📭</div>No hay quizzes aprobados de la comunidad aún.</div>'; return; }
+    el.innerHTML=approved.map(q=>renderQuizCard(q,'approved')).join('');
+  }
+  if(tab==='users'){
+    const users=getUsers();
+    const el=document.getElementById('adminPanelUsers');
+    if(!users.length){ el.innerHTML='<div class="empty-state"><div class="empty-state-icon">👥</div>No hay usuarios registrados.</div>'; return; }
+    el.innerHTML=users.map(u=>`
+      <div class="user-row">
+        <div class="user-row-info">
+          <div style="font-size:22px">${PROFILE_AVATARS.find(a=>a.id===u.avatar)?.emoji||'🪼'}</div>
+          <div>
+            <div class="user-row-name">${u.username}
+              ${u.isAdmin?'<span class="badge-admin">ADMIN</span>':''}
+              ${u.banned?'<span class="badge-banned">SUSPENDIDO</span>':''}
+            </div>
+            <div class="user-row-meta">Desde ${u.joined||'—'}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${!u.isAdmin?`<button class="${u.banned?'btn-success':'btn-danger'}" style="padding:6px 12px;font-size:12px" onclick="toggleBan('${u.id}')">${u.banned?'Rehabilitar':'Suspender'}</button>`:'<span style="font-size:12px;color:var(--text3)">Admin protegido</span>'}
+        </div>
+      </div>`).join('');
+  }
+}
+
+function renderQuizCard(q,type){
+  const previewQ=q.questions[0];
+  return `<div class="quiz-review-card">
+    <div class="qrc-header">
+      <div class="qrc-meta">
+        <div class="qrc-title">${q.title}</div>
+        <div class="qrc-sub">Por: ${q.authorName} · ${q.category} · ${q.questions.length} preguntas · ${q.date}</div>
+        ${q.desc?`<div style="font-size:12px;color:var(--text2);margin-top:4px">${q.desc}</div>`:''}
+      </div>
+      <div class="qrc-actions">
+        ${type==='pending'?`
+          <button class="btn-success" style="padding:8px 14px;font-size:12px" onclick="approveQuiz('${q.id}')">✅ Aprobar</button>
+          <button class="btn-danger" style="padding:8px 14px;font-size:12px" onclick="rejectQuiz('${q.id}')">🗑 Rechazar</button>
+        `:`<button class="btn-danger" style="padding:8px 14px;font-size:12px" onclick="removeApproved('${q.id}')">🗑 Eliminar</button>`}
+      </div>
+    </div>
+    ${previewQ?`<div class="qrc-preview">
+      <div class="qrc-q">Vista previa — P1: ${previewQ.q}</div>
+      <div class="qrc-opts">${previewQ.opts.map((o,i)=>`<span class="qrc-opt ${i===previewQ.correct?'correct':''}">${String.fromCharCode(65+i)}. ${o}</span>`).join('')}</div>
+    </div>`:''}
+  </div>`;
+}
+
+function approveQuiz(id){
+  const pending=getPending();
+  const quiz=pending.find(q=>q.id===id); if(!quiz) return;
+  savePending(pending.filter(q=>q.id!==id));
+  const approved=getApproved();
+  approved.push({...quiz,status:'approved',approvedDate:new Date().toLocaleDateString('es-MX')});
+  saveApproved(approved);
+  toast('✅ Quiz aprobado y publicado');
+  renderAdmin();
+}
+
+function rejectQuiz(id){
+  if(!confirm('¿Rechazar y eliminar este quiz?')) return;
+  savePending(getPending().filter(q=>q.id!==id));
+  toast('🗑 Quiz rechazado');
+  renderAdmin();
+}
+
+function removeApproved(id){
+  if(!confirm('¿Eliminar este quiz aprobado? Se quitará de la plataforma.')) return;
+  saveApproved(getApproved().filter(q=>q.id!==id));
+  toast('🗑 Quiz eliminado');
+  renderAdmin();
+}
+
+function toggleBan(uid){
+  if(uid===currentUser.id){ toast('No puedes suspenderte a ti mismo.'); return; }
+  const users=getUsers();
+  const u=users.find(x=>x.id===uid); if(!u) return;
+  u.banned=!u.banned;
+  saveUsers(users);
+  toast(u.banned?`🚫 ${u.username} suspendido`:`✅ ${u.username} rehabilitado`);
+  renderAdmin();
+}
+
+// ═══════ BURBUJAS ═══════
+function spawnBubbles(){
+  const bg=document.getElementById('ocean-bg');
+  setInterval(()=>{
+    const b=document.createElement('div');
+    b.className='bubble';
+    const sz=4+Math.random()*12;
+    b.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:-20px;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*2}s`;
+    bg.appendChild(b);
+    setTimeout(()=>b.remove(),22000);
+  },1200);
+}
+
+// ═══════ INIT ═══════
+document.addEventListener('DOMContentLoaded',()=>{
+  // Tema guardado
+  const savedTheme=localStorage.getItem('oq_theme');
+  if(savedTheme==='light'){
+    document.body.classList.add('light-mode');
+    document.getElementById('themeToggle').textContent='☀️';
+  }
+
+  // Auth events
+  document.getElementById('loginBtn').addEventListener('click',doLogin);
+  document.getElementById('registerBtn').addEventListener('click',doRegister);
+  document.getElementById('loginUser').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+  document.getElementById('loginPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+  document.getElementById('regUser').addEventListener('keydown',e=>{ if(e.key==='Enter') doRegister(); });
+  document.getElementById('regPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doRegister(); });
+
+  // Topbar
+  document.getElementById('themeToggle').addEventListener('click',toggleTheme);
+  document.getElementById('volBtn').addEventListener('click',()=>VOZ.toggle());
+  document.getElementById('logoutBtn').addEventListener('click',doLogout);
+  document.getElementById('logoBtn').addEventListener('click',()=>showScreen('homeScreen'));
+  document.getElementById('userChip').addEventListener('click',()=>{ renderProfileGrid(); openModal('profileModal'); });
+
+  // Nav
+  document.querySelectorAll('.nav-btn[data-screen]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const sc=btn.dataset.screen;
+      if(sc==='createScreen') initCreateScreen();
+      showScreen(sc);
+    });
+  });
+
+  // Admin tabs
+  document.querySelectorAll('.admin-tab[data-admin-tab]').forEach(tab=>{
+    tab.addEventListener('click',()=>switchAdminTab(tab.dataset.adminTab));
+  });
+
+  // Quiz
+  document.getElementById('btnSkip').addEventListener('click',skipQuestion);
+  document.getElementById('btnNext').addEventListener('click',nextQuestion);
+  document.getElementById('playAgainBtn').addEventListener('click',()=>startQuiz(QS.catId));
+  document.getElementById('goHomeBtn').addEventListener('click',()=>showScreen('homeScreen'));
+
+  // Crear quiz
+  document.getElementById('addQBtn').addEventListener('click',addQuestionBlock);
+  document.getElementById('submitQuizBtn').addEventListener('click',submitQuiz);
+
+  // Verificar
+  document.getElementById('verifyBtn').addEventListener('click',verifyInfo);
+  document.getElementById('verifyInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.ctrlKey) verifyInfo(); });
+
+  // Medusa
+  document.getElementById('jellyfish-container').addEventListener('click',jellyTalk);
+
+  // Tour
+  document.getElementById('tour-skip').addEventListener('click',endTour);
+  document.getElementById('tour-next').addEventListener('click',nextTourStep);
+
+  // Modales (cerrar al click afuera)
+  document.querySelectorAll('.modal-overlay').forEach(m=>{
+    m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+  });
+
+  // Burbujas
+  spawnBubbles();
+
+  // Verificar sesión guardada
+  const saved=getCurrent();
+  if(saved){
+    const fresh=getUsers().find(u=>u.id===saved.id);
+    if(fresh&&!fresh.banned){ loginSuccess(fresh); return; }
+  }
+
+  // Mostrar auth wall si no hay sesión
+  document.getElementById('authWall').classList.remove('hidden');
+});
+</script>
+</body>
+</html>
